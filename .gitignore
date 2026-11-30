@@ -1,0 +1,41 @@
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+*.secret
+
+# Python & Jupyter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Rust
+target/
+
+# OS & IDEs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large Media & Archives
+*.mp4
+*.mov
+*.zip
+
+# Local-Only Course PDFs & Study Material
+References/
+Study Group/
+
+# Large Media & Archives
+*.mp4
+*.mov
+*.zip
+
+# Local-Only Course PDFs & Study Material
+References/
+Study Group/
