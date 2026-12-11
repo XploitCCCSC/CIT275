@@ -1,0 +1,38 @@
+Secret-scan hook test log
+Run: 2026-12-11T13:01:41-05:00[America/New_York]
+Where: throwaway git repo in a temp folder (never this repo); fake secrets built at run time
+Hook: week3/ai-work/hooks/pre-commit + post-commit, sha256 9de59daf140e94b0...
+
+ok    clean text + urls + s3         expected PASS  got PASS  
+ok    AWS key id                     expected BLOCK got BLOCK a.md:1  AWS access key ID
+ok    GitHub PAT                     expected BLOCK got BLOCK b.md:1  GitHub token (PAT)
+ok    Anthropic key                  expected BLOCK got BLOCK d.md:1  Anthropic / OpenAI API key
+ok    Google key                     expected BLOCK got BLOCK e.md:1  Google / Gemini API key
+ok    HF token                       expected BLOCK got BLOCK f.md:1  Hugging Face token
+ok    generic password               expected BLOCK got BLOCK g.py:1  Generic secret assignment
+ok    private key block (fixed)      expected BLOCK got BLOCK h.txt:1  Private key block
+ok    Windows username               expected BLOCK got BLOCK i.md:1  Windows username
+ok    drive path                     expected BLOCK got BLOCK j.md:1  Windows drive path
+ok    json-escaped path (ipynb)      expected BLOCK got BLOCK k.ipynb:1  Windows drive path
+ok    git-bash home path             expected BLOCK got BLOCK l.sh:1  Home-folder path
+ok    mac home path                  expected BLOCK got BLOCK m.md:1  Home-folder path
+--- real ai-work files (must PASS):
+ok    ai-work files PASS
+--- binary listed for manual check:
+Binary files NOT text-scanned (check these by eye):
+  shot.png
+--- --no-verify bypass is recorded:
+Secret scan - NOT RUN for this commit (hook bypassed with --no-verify, or report missing)
+--- sample PASS report:
+Secret scan - pre-commit
+Branch:  main
+Scanner: ai-work pre-commit hook (built-in rules: 13 patterns + Windows username)
+Lines scanned: 0
+Staged files:
+  shot.png
+Binary files NOT text-scanned (check these by eye):
+  shot.png
+Result:  PASS
+
+Summary: 12/12 secret/path cases blocked; 1/1 clean case passed; real ai-work files passed;
+binary file listed for manual review; --no-verify bypass recorded as NOT RUN.

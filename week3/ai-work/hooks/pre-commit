@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# pre-commit secret scan (CIT275 Week 3 ai-work)
+# Tracked source: week3/ai-work/hooks/pre-commit. Install by copying to .git/hooks/pre-commit
+#
+# Scans ONLY the lines being added in this commit (the staged diff) and blocks the commit if
+# it finds an API key, an access token, the current Windows username, or an absolute file path.
+# The report lists file:line and rule name, never the matched text, so the report is safe to commit.
+# No external tools needed: uses git, awk, grep, sed from Git for Windows' bundled bash.
+
+set -u
+top=$(git rev-parse --show-toplevel) || exit 1
+scan_dir="$top/week3/ai-work/scans"
+mkdir -p "$scan_dir"
+pending="$scan_dir/.pending-scan.txt"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# --- 1. Collect added lines from the staged diff --------------------------------------------
+# -U0             : no context lines, only the changed lines
+# --diff-filter=ACMR : Added, Copied, Modified, Renamed files (deleted files can't leak)
+# awk tracks the current file (+++ header) and line number (@@ header) for each added line.
+git diff --cached -U0 --no-color --no-ext-diff --diff-filter=ACMR \
+| awk -v meta="$tmp/meta" -v text="$tmp/text" '
+    /^diff --git / { hdr = 1; next }
+    hdr && /^\+\+\+ / { f = substr($0, 7); next }
+    /^@@ /         { hdr = 0; split($3, a, ","); n = substr(a[1], 2) + 0; next }
+    !hdr && /^\+/  { print f "\t" n > meta; print substr($0, 2) > text; n++ }
+  '
+touch "$tmp/meta" "$tmp/text"
+
+# --- 2. Rules: "name|grep flags|pattern" (E = extended regex, i = ignore case) ---------------
+rules=(
+  "AWS access key ID|E|(AKIA|ASIA)[0-9A-Z]{16}"
+  "AWS secret key / session token|Ei|aws_?(secret_access_key|session_token)[\"']?[[:space:]]*[=:]"
+  "GitHub token (PAT)|E|(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})"
+  "Anthropic / OpenAI API key|E|sk-(ant-|proj-)?[A-Za-z0-9_-]{20,}"
+  "Google / Gemini API key|E|AIza[0-9A-Za-z_-]{35}"
+  "Hugging Face token|E|hf_[A-Za-z0-9]{30,}"
+  "Slack token|E|xox[abprs]-[A-Za-z0-9-]{10,}"
+  "Private key block|E|-----BEGIN ([A-Z]+ )*PRIVATE KEY-----"
+  "JSON Web Token|E|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"
+  "Generic secret assignment|Ei|(api[_-]?key|secret|token|passw(or)?d)[\"']?[[:space:]]*[=:][[:space:]]*[\"'][^\"'[:space:]]{12,}[\"']"
+  "Windows drive path|E|(^|[^A-Za-z0-9])[A-Za-z]:(\\\\|/)+[A-Za-z0-9._ -]"
+  "UNC network path|E|(^|[^\\\\])\\\\\\\\[A-Za-z0-9._-]+\\\\[A-Za-z0-9.\$_-]+"
+  # [s] instead of s: same match, but this source line doesn't contain the text it blocks
+  "Home-folder path|E|(/(home|U[s]ers)/[^/[:space:]]+|/[a-z]/U[s]ers/|~[\\\\/]AppData)"
+)
+
+# Windows username: read at run time so it is never written into a tracked file.
+names=()
+for u in "${USERNAME:-}" "$(basename "${USERPROFILE:-${HOME:-}}")"; do
+  [ ${#u} -ge 3 ] || continue
+  dup=0; for x in "${names[@]+"${names[@]}"}"; do [ "${x,,}" = "${u,,}" ] && dup=1; done
+  [ $dup -eq 0 ] && names+=("$u")
+done
+
+: > "$tmp/hits"
+report_hits() {   # $1 = rule name; reads line numbers (of text file) on stdin
+  while read -r ln; do
+    printf '  %s  %s\n' "$(sed -n "${ln}p" "$tmp/meta" | tr '\t' ':')" "$1" >> "$tmp/hits"
+  done
+}
+for r in "${rules[@]}"; do
+  name=${r%%|*}; rest=${r#*|}; flags=${rest%%|*}; re=${rest#*|}
+  grep -n "-$flags" -e "$re" "$tmp/text" | cut -d: -f1 | report_hits "$name"
+done
+for u in "${names[@]+"${names[@]}"}"; do
+  # -F fixed string, -i ignore case, -w whole word only
+  grep -nFiw -e "$u" "$tmp/text" | cut -d: -f1 | report_hits "Windows username"
+  if git diff --cached --name-only --diff-filter=ACMR | grep -qFiw -e "$u"; then
+    echo "  (file name)  Windows username in a staged file name" >> "$tmp/hits"
+  fi
+done
+
+# --- 3. Binary files (screenshots etc.) cannot be text-scanned: list them for a manual check --
+binaries=$(git diff --cached --numstat --diff-filter=ACMR | awk -F'\t' '$1=="-" && $2=="-" {print "  " $3}')
+staged=$(git diff --cached --name-only --diff-filter=ACMR | sed 's/^/  /')
+nhits=$(grep -c . "$tmp/hits")
+
+{
+  echo "Secret scan - pre-commit"
+  echo "Date:    $(date '+%Y-%m-%d %H:%M:%S %z')"
+  echo "Branch:  $(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+  echo "Tree:    $(git write-tree)"
+  echo "Scanner: ai-work pre-commit hook (built-in rules: ${#rules[@]} patterns + Windows username)"
+  echo "Lines scanned: $(grep -c '' "$tmp/text")"
+  echo "Staged files:"; echo "${staged:-  (none)}"
+  echo "Binary files NOT text-scanned (check these by eye):"; echo "${binaries:-  (none)}"
+  if [ "$nhits" -eq 0 ]; then
+    echo "Result:  PASS"
+  else
+    echo "Result:  BLOCKED - $nhits finding(s); matched text is not shown"
+    cat "$tmp/hits"
+  fi
+} > "$pending"
+
+if [ "$nhits" -ne 0 ]; then
+  blocked="$scan_dir/blocked_$(date +%Y%m%d-%H%M%S).txt"
+  mv "$pending" "$blocked"
+  echo "COMMIT BLOCKED by secret scan ($nhits finding(s)):" >&2
+  cat "$tmp/hits" >&2
+  echo "Fix or unstage those lines, then commit again. Report: ${blocked#$top/}" >&2
+  exit 1
+fi
+exit 0

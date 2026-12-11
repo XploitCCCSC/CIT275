@@ -1,0 +1,2 @@
+# Hook scripts run under bash and must keep LF line endings, even on Windows checkouts
+hooks/* text eol=lf

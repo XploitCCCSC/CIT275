@@ -1,0 +1,251 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:93f8f9c6-b093-4ca9-9051-3c33d1d9a995",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T12:57:31-05:00",
+    "lifecycles": [
+      { "phase": "pre-build" },
+      { "name": "during labs", "description": "Will be updated while Lab 1 and Lab 2 are run (models, datasets and hashes marked pending lab run)." }
+    ],
+    "tools": {
+      "components": [
+        { "type": "application", "bom-ref": "tool-claude-code", "name": "Claude Code", "version": "2.1.345", "publisher": "Anthropic" }
+      ]
+    },
+    "authors": [ { "name": "XploitCCCSC" } ],
+    "component": {
+      "type": "application",
+      "bom-ref": "system",
+      "name": "CIT 275 Week 3 AI-assisted coursework",
+      "version": "1.0.0",
+      "description": "Week 3 AI work for CIT 275 (AI Integration: Local & Cloud): Lab 1 AWS Managed AI Services and Lab 2 SageMaker Workflow: Build and Train.",
+      "authors": [ { "name": "XploitCCCSC" } ],
+      "properties": [
+        { "name": "g7:slp:System producer", "value": "XploitCCCSC (student)" },
+        { "name": "g7:slp:System timestamp", "value": "2026-12-11T12:57:31-05:00[America/New_York]" },
+        { "name": "g7:slp:System data flow", "value": "Local terminals (PowerShell, Git Bash) -> Claude Code -> Anthropic API (claude-opus-5-5): prompts, Week 3 PDF text, command output. Browser -> AWS Academy temporary account (us-east-1, from lab doc) -> Amazon Rekognition and SageMaker/S3. Claude Duet endpoint: unknown. No API keys, tokens, credentials, Windows username, full file paths or PII are sent." },
+        { "name": "g7:slp:System data usage", "value": "Anthropic Consumer Terms (subscription) https://www.anthropic.com/legal/consumer-terms ; AWS Service Terms https://aws.amazon.com/service-terms/ (whether Rekognition inputs improve the service: unknown). Only public, sample or instructor-provided data." },
+        { "name": "g7:slp:System input/output properties", "value": "In: text to Claude; images to Rekognition; CSV to XGBoost. Out: text and files; labels + confidence JSON; model.tar.gz + validation metric." },
+        { "name": "g7:slp:Intended application area", "value": "Education: CIT 275 coursework. Not real time, not production." }
+      ]
+    },
+    "properties": [
+      { "name": "g7:metadata:SBOM version", "value": "1.0.0" },
+      { "name": "g7:metadata:SBOM timestamp", "value": "2026-12-11T12:57:31-05:00[America/New_York]" },
+      { "name": "g7:metadata:SBOM generation context", "value": "before build (pre-build); to be updated during labs" },
+      { "name": "g7:metadata:SBOM author signature", "value": "not signed yet; proposed: detached SSH Ed25519 signature (ssh-keygen -Y sign -n file) plus signed commit; see AIBOM.md" },
+      { "name": "g7:metadata:human-readable view", "value": "AIBOM.md" }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "claude-code",
+      "name": "Claude Code",
+      "version": "2.1.345",
+      "publisher": "Anthropic",
+      "description": "AI coding assistant (CLI, remote session) used to identify the Week 3 labs, create the ai-work folder and docs, write and test the secret-scan hook, and draft this AIBOM. Did not commit or push."
+    },
+    {
+      "type": "machine-learning-model",
+      "bom-ref": "model-claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "version": "claude-opus-5-5",
+      "publisher": "Anthropic",
+      "description": "Large language model behind Claude Code in this session (configured and served model checked with get_session).",
+      "licenses": [ { "license": { "name": "Proprietary - Anthropic Consumer Terms of Service", "url": "https://www.anthropic.com/legal/consumer-terms" } } ],
+      "externalReferences": [
+        { "type": "documentation", "url": "https://platform.claude.com/docs/en/about-claude/models/overview" },
+        { "type": "rfc-9116", "url": "https://www.anthropic.com/.well-known/security.txt" }
+      ],
+      "modelCard": {
+        "modelParameters": {
+          "task": "text-generation",
+          "architectureFamily": "transformer",
+          "inputs": [ { "format": "text" } ],
+          "outputs": [ { "format": "text" } ]
+        }
+      },
+      "properties": [
+        { "name": "g7:models:Model hash value", "value": "not exposed (hosted model)" },
+        { "name": "g7:models:Model timestamp", "value": "not exposed" },
+        { "name": "g7:models:Model training properties", "value": "not exposed" },
+        { "name": "g7:models:context", "value": "1M-token context, 128K max output (vendor models page)" }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "claude-duet",
+      "name": "Claude Duet",
+      "description": "Assistant and orchestrator used to plan Week 3 (reported by the SBOM author).",
+      "properties": [
+        { "name": "g7:models:Model producer", "value": "unknown (not verified)" },
+        { "name": "g7:models:Model name", "value": "unknown" },
+        { "name": "g7:models:Model version", "value": "unknown" },
+        { "name": "g7:models:Model hash value", "value": "not exposed (hosted)" },
+        { "name": "g7:slp:System data flow", "value": "unknown" }
+      ]
+    },
+    {
+      "type": "machine-learning-model",
+      "bom-ref": "model-rekognition",
+      "name": "Amazon Rekognition",
+      "publisher": "Amazon Web Services",
+      "description": "Managed image analysis service used in Lab 1 (MLF Module 5 Guided Lab: Facial Recognition), inference only, us-east-1 (from lab doc). Status: not yet run.",
+      "licenses": [ { "license": { "name": "Proprietary - AWS Service Terms", "url": "https://aws.amazon.com/service-terms/" } } ],
+      "externalReferences": [
+        { "type": "documentation", "url": "https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html" },
+        { "type": "rfc-9116", "url": "https://aws.amazon.com/.well-known/security.txt" }
+      ],
+      "modelCard": {
+        "modelParameters": {
+          "task": "image-classification",
+          "inputs": [ { "format": "image" } ],
+          "outputs": [ { "format": "application/json" } ]
+        }
+      },
+      "properties": [
+        { "name": "g7:models:Model version", "value": "not exposed (record run date)" },
+        { "name": "g7:models:Model hash value", "value": "not exposed (hosted service)" },
+        { "name": "g7:models:Model properties", "value": "not exposed" }
+      ]
+    },
+    {
+      "type": "machine-learning-model",
+      "bom-ref": "model-xgboost",
+      "name": "XGBoost (SageMaker built-in algorithm container)",
+      "version": "1.0-1",
+      "publisher": "Amazon Web Services",
+      "description": "Gradient-boosted decision trees trained in Lab 2 (MLF Lab 3.4): binary classification, 42 rounds, max_run=300, 1 x ml.m5.4xlarge (from lab doc). Status: not yet run.",
+      "licenses": [ { "license": { "id": "Apache-2.0" } } ],
+      "externalReferences": [
+        { "type": "documentation", "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/xgboost.html" },
+        { "type": "vcs", "url": "https://github.com/aws/sagemaker-xgboost-container" },
+        { "type": "vcs", "url": "https://github.com/dmlc/xgboost" },
+        { "type": "advisories", "url": "https://github.com/dmlc/xgboost/security" }
+      ],
+      "modelCard": {
+        "modelParameters": {
+          "approach": { "type": "supervised" },
+          "task": "classification",
+          "architectureFamily": "gradient-boosted decision trees",
+          "datasets": [ { "ref": "dataset-vertebral-column" } ],
+          "inputs": [ { "format": "text/csv" } ],
+          "outputs": [ { "format": "score" } ]
+        },
+        "considerations": {
+          "technicalLimitations": [ "AWS lists XGBoost 1.0-1 as not officially supported (supported: 1.2-1 and later)." ]
+        }
+      },
+      "properties": [
+        { "name": "g7:models:Model producer", "value": "Algorithm: XGBoost project (dmlc); container: Amazon Web Services; trained weights: SBOM author" },
+        { "name": "g7:models:Model identifier", "value": "image URI from sagemaker.image_uris.retrieve('xgboost', region, '1.0-1'): pending lab run" }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "artifact-c275-mlf34-model",
+      "name": "c275_mlf34_model.tar.gz",
+      "description": "Trained model artifact from Lab 2. Derived from the XGBoost container and the Vertebral Column dataset. Kept private (git-ignored).",
+      "properties": [
+        { "name": "g7:models:Model hash algorithm", "value": "sha-256" },
+        { "name": "g7:models:Model hash value", "value": "pending lab run" }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "dataset-vertebral-column",
+      "name": "Vertebral Column",
+      "description": "Training and validation data for Lab 2; test split held out. Public dataset.",
+      "authors": [ { "name": "Guilherme Barreto" }, { "name": "Ajalmar Neto" } ],
+      "licenses": [ { "license": { "id": "CC-BY-4.0" } } ],
+      "externalReferences": [ { "type": "website", "url": "https://archive.ics.uci.edu/dataset/212/vertebral+column" } ],
+      "data": [
+        {
+          "type": "dataset",
+          "name": "Vertebral Column",
+          "description": "Medical (orthopaedic) measurements; tabular CSV; 310 instances, 6 features (UCI page). UCI id 212, DOI 10.24432/C5K89B. Donated 2011-08-08.",
+          "classification": "medical (de-identified public research data)",
+          "sensitiveData": [ "medical measurements" ],
+          "contents": { "url": "https://archive.ics.uci.edu/dataset/212/vertebral+column" }
+        }
+      ],
+      "properties": [
+        { "name": "g7:dp:Dataset hash", "value": "unknown (not downloaded yet; record SHA-256 during lab)" },
+        { "name": "g7:dp:Dataset identifier", "value": "UCI 212 / DOI 10.24432/C5K89B; that the Academy notebook uses this exact copy: pending lab run" },
+        { "name": "g7:dp:Dataset dependency relationship", "value": "train/validation/test splits made by the Academy notebook (pandas), stored in the lab S3 bucket" }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "dataset-rekognition-samples",
+      "name": "AWS Academy MLF Module 5 Guided Lab sample images",
+      "description": "Academy-supplied images for the Lab 1 managed-service test (inference only).",
+      "data": [
+        {
+          "type": "dataset",
+          "name": "Rekognition sample images",
+          "classification": "biometric category (face images); use supplied samples only",
+          "sensitiveData": [ "face images" ]
+        }
+      ],
+      "properties": [
+        { "name": "g7:dp:Dataset license", "value": "unknown (AWS Academy course material)" },
+        { "name": "g7:dp:Dataset hash", "value": "unknown" },
+        { "name": "g7:dp:Dataset provenance", "value": "AWS Academy course material; origin of images unknown" }
+      ]
+    },
+    { "type": "operating-system", "bom-ref": "infra-windows", "name": "Windows 11 Pro", "version": "10.0.26300" },
+    { "type": "platform", "bom-ref": "infra-wsl", "name": "Windows Subsystem for Linux", "version": "3.0.5.0", "description": "Kernel 6.18.58.1-1, WSLg 1.0.79; distro Ubuntu 26.04.1 LTS (WSL 2) with Python 3.14.4." },
+    { "type": "application", "bom-ref": "infra-git", "name": "Git for Windows", "version": "2.56.1.windows.2" },
+    { "type": "application", "bom-ref": "infra-git-bash", "name": "GNU bash (Git Bash)", "version": "5.3.20", "description": "MINGW64, MSYS2 runtime 3.6.12. Runs the pre-commit secret scan." },
+    { "type": "platform", "bom-ref": "infra-python", "name": "Python", "version": "3.14.3" },
+    { "type": "library", "bom-ref": "infra-pandas", "name": "pandas", "version": "3.1.0", "purl": "pkg:pypi/pandas@3.1.0", "description": "Local version; Academy notebook version pending lab run." },
+    {
+      "type": "library",
+      "bom-ref": "infra-sagemaker-sdk",
+      "name": "sagemaker",
+      "version": "2.189.0",
+      "purl": "pkg:pypi/sagemaker@2.189.0",
+      "licenses": [ { "license": { "id": "Apache-2.0" } } ],
+      "description": "SageMaker Python SDK in the Academy notebook (from lab doc); not installed locally.",
+      "externalReferences": [ { "type": "documentation", "url": "https://sagemaker.readthedocs.io/en/v2.189.0/" } ]
+    },
+    { "type": "application", "bom-ref": "infra-jupyterlab", "name": "JupyterLab", "description": "Academy-hosted (version pending lab run); not installed locally." },
+    {
+      "type": "application",
+      "bom-ref": "control-secret-scan",
+      "name": "ai-work pre-commit secret scan",
+      "version": "1.0.0",
+      "description": "Git pre-commit/post-commit hooks (hooks/ in ai-work). Blocks API keys, tokens (PATs), private keys, JWTs, the Windows username (read at run time) and full file paths in staged changes; per-commit reports in scans/.",
+      "properties": [
+        { "name": "g7:sp:Security controls", "value": "pre-commit secret scan; cleansed prompts; redacted evidence; human approval before commit; data minimization; model artifact git-ignored" },
+        { "name": "g7:sp:Security compliance", "value": "none claimed (student coursework)" },
+        { "name": "g7:kpi:Security metrics", "value": "12/12 test cases blocked, 1/1 clean case passed, 1 false positive found and fixed; see scans/hook-test-results.txt" },
+        { "name": "g7:kpi:Operational performance KPIs", "value": "see cost-log.md; Lab 2 score and training time pending lab run" }
+      ]
+    }
+  ],
+  "dependencies": [
+    { "ref": "system", "dependsOn": [ "claude-code", "claude-duet", "model-rekognition", "model-xgboost", "artifact-c275-mlf34-model", "control-secret-scan", "infra-windows", "infra-wsl", "infra-git", "infra-git-bash", "infra-python", "infra-pandas", "infra-sagemaker-sdk", "infra-jupyterlab" ] },
+    { "ref": "claude-code", "dependsOn": [ "model-claude-opus-5-5" ] },
+    { "ref": "claude-duet", "dependsOn": [] },
+    { "ref": "model-claude-opus-5-5", "dependsOn": [] },
+    { "ref": "model-rekognition", "dependsOn": [ "dataset-rekognition-samples" ] },
+    { "ref": "model-xgboost", "dependsOn": [ "dataset-vertebral-column", "infra-sagemaker-sdk" ] },
+    { "ref": "artifact-c275-mlf34-model", "dependsOn": [ "model-xgboost", "dataset-vertebral-column" ] },
+    { "ref": "dataset-vertebral-column", "dependsOn": [] },
+    { "ref": "dataset-rekognition-samples", "dependsOn": [] },
+    { "ref": "control-secret-scan", "dependsOn": [ "infra-git", "infra-git-bash" ] },
+    { "ref": "infra-windows", "dependsOn": [] },
+    { "ref": "infra-wsl", "dependsOn": [ "infra-windows" ] },
+    { "ref": "infra-git", "dependsOn": [ "infra-windows" ] },
+    { "ref": "infra-git-bash", "dependsOn": [ "infra-git" ] },
+    { "ref": "infra-python", "dependsOn": [ "infra-windows" ] },
+    { "ref": "infra-pandas", "dependsOn": [ "infra-python" ] },
+    { "ref": "infra-sagemaker-sdk", "dependsOn": [] },
+    { "ref": "infra-jupyterlab", "dependsOn": [] }
+  ]
+}

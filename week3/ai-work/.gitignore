@@ -1,0 +1,5 @@
+# Temporary file written by the pre-commit hook; post-commit renames it into a per-commit report
+scans/.pending-scan.txt
+
+# Lab 2 model artifact: keep it privately for recovery, don't commit it (lab instructions)
+*.tar.gz
