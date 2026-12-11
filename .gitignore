@@ -39,3 +39,7 @@ Study Group/
 # Local-Only Course PDFs & Study Material
 References/
 Study Group/
+
+# Installers and Binaries
+*.msi
+*.exe
